@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { colors, spacing, typography, radius } from '@/theme';
@@ -90,11 +91,17 @@ export default function StoryPlayerScreen() {
 
       <View style={styles.topBar}>
         <Pressable onPress={() => router.back()} accessibilityLabel="Close story" accessibilityRole="button">
-          <Text style={styles.close}>✕</Text>
+          <Ionicons name="close" size={22} color={colors.textSecondary} />
         </Pressable>
-        <ProgressBar progress={((sceneIndex + 1) / scenes.length) * 100} height={6} />
+        <View style={{ flex: 1 }}>
+          <ProgressBar progress={((sceneIndex + 1) / scenes.length) * 100} height={6} />
+        </View>
         <Pressable onPress={toggleTranslations} accessibilityLabel="Toggle translation" accessibilityRole="button">
-          <Text style={styles.translateToggle}>{translationsVisible ? '🇬🇧' : '🌐'}</Text>
+          <Ionicons
+            name={translationsVisible ? 'language' : 'language-outline'}
+            size={22}
+            color={translationsVisible ? colors.primary : colors.textSecondary}
+          />
         </Pressable>
       </View>
 
@@ -122,21 +129,21 @@ export default function StoryPlayerScreen() {
         </View>
 
         <View style={styles.transportRow}>
-          <Pressable onPress={goPrev} disabled={sceneIndex === 0} accessibilityLabel="Previous scene">
-            <Text style={[styles.transportIcon, sceneIndex === 0 && styles.disabled]}>⏮</Text>
+          <Pressable onPress={goPrev} disabled={sceneIndex === 0} accessibilityLabel="Previous scene" hitSlop={8}>
+            <Ionicons name="play-skip-back" size={26} color={colors.textPrimary} style={sceneIndex === 0 ? styles.disabled : undefined} />
           </Pressable>
-          <Pressable onPress={player.replay} accessibilityLabel="Replay">
-            <Text style={styles.transportIcon}>↺</Text>
+          <Pressable onPress={player.replay} accessibilityLabel="Replay" hitSlop={8}>
+            <Ionicons name="refresh" size={26} color={colors.textPrimary} />
           </Pressable>
           <Pressable
             onPress={player.isPlaying ? player.pause : player.play}
             accessibilityLabel={player.isPlaying ? 'Pause' : 'Play'}
             style={styles.playButton}
           >
-            <Text style={styles.playIcon}>{player.isPlaying ? '⏸' : '▶'}</Text>
+            <Ionicons name={player.isPlaying ? 'pause' : 'play'} size={30} color={colors.textInverse} style={player.isPlaying ? undefined : { marginLeft: 3 }} />
           </Pressable>
-          <Pressable onPress={goNext} accessibilityLabel="Next scene">
-            <Text style={styles.transportIcon}>⏭</Text>
+          <Pressable onPress={goNext} accessibilityLabel="Next scene" hitSlop={8}>
+            <Ionicons name="play-skip-forward" size={26} color={colors.textPrimary} />
           </Pressable>
         </View>
 
@@ -160,8 +167,6 @@ export default function StoryPlayerScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   topBar: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg },
-  close: { fontSize: 20, color: colors.textSecondary },
-  translateToggle: { fontSize: 20 },
   content: { padding: spacing.xl, gap: spacing.md, flexGrow: 1, justifyContent: 'center' },
   character: { ...typography.caption, textAlign: 'center', textTransform: 'uppercase' },
   transcript: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
@@ -173,7 +178,6 @@ const styles = StyleSheet.create({
   speedText: { ...typography.caption },
   speedTextActive: { color: colors.primary, fontWeight: '700' },
   transportRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xl },
-  transportIcon: { fontSize: 24, color: colors.textPrimary },
   disabled: { opacity: 0.3 },
   playButton: {
     backgroundColor: colors.primary,
@@ -182,6 +186,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: colors.primaryDark,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 4,
   },
-  playIcon: { fontSize: 26, color: colors.bg },
 });

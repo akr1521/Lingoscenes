@@ -72,7 +72,7 @@ export function ScenarioBrowserScreen() {
   const renderHeader = () => (
     <View>
       <Text style={styles.screenTitle}>Learn</Text>
-      <Text style={styles.screenSubtitle}>Find a real-life Hindi conversation to practice.</Text>
+      <Text style={styles.screenSubtitle}>Browse real-life conversations to practice — pick one and jump in.</Text>
 
       <ScenarioSearch
         value={searchQuery}

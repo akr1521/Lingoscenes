@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { colors, spacing, typography, radius } from '@/theme';
 import { useAuthStore } from '@/store/authStore';
@@ -33,12 +34,12 @@ export default function ProgressScreen() {
       <Text style={styles.header}>Progress</Text>
 
       <View style={styles.statsGrid}>
-        <StatBox label="Current streak" value={`${summary.currentStreak} 🔥`} />
-        <StatBox label="Stories completed" value={`${summary.storiesCompleted}`} />
-        <StatBox label="Vocabulary learned" value={`${summary.vocabularyLearned}`} />
-        <StatBox label="Accuracy" value={accuracy !== null ? `${accuracy}%` : '—'} />
-        <StatBox label="Exercises done" value={`${summary.exercisesCompleted}`} />
-        <StatBox label="Total learning time" value={`${summary.totalLearningMinutes} min`} />
+        <StatBox icon="flame" color={colors.warning} label="Current streak" value={`${summary.currentStreak}`} />
+        <StatBox icon="book" color={colors.primary} label="Stories completed" value={`${summary.storiesCompleted}`} />
+        <StatBox icon="library" color={colors.success} label="Vocabulary learned" value={`${summary.vocabularyLearned}`} />
+        <StatBox icon="checkmark-circle" color={colors.secondary} label="Accuracy" value={accuracy !== null ? `${accuracy}%` : '—'} />
+        <StatBox icon="flash" color={colors.warning} label="Exercises done" value={`${summary.exercisesCompleted}`} />
+        <StatBox icon="time" color={colors.primary} label="Learning time" value={`${summary.totalLearningMinutes}m`} />
       </View>
 
       <Card>
@@ -63,17 +64,26 @@ export default function ProgressScreen() {
       <Card>
         <Text style={typography.h3}>Answer breakdown</Text>
         <View style={styles.breakdownRow}>
-          <Text style={styles.breakdownCorrect}>✓ {summary.correctAnswers} correct</Text>
-          <Text style={styles.breakdownIncorrect}>✕ {summary.incorrectAnswers} incorrect</Text>
+          <View style={styles.breakdownItem}>
+            <Ionicons name="checkmark-circle" size={16} color={colors.success} />
+            <Text style={styles.breakdownCorrect}>{summary.correctAnswers} correct</Text>
+          </View>
+          <View style={styles.breakdownItem}>
+            <Ionicons name="close-circle" size={16} color={colors.danger} />
+            <Text style={styles.breakdownIncorrect}>{summary.incorrectAnswers} incorrect</Text>
+          </View>
         </View>
       </Card>
     </ScrollView>
   );
 }
 
-function StatBox({ label, value }: { label: string; value: string }) {
+function StatBox({ label, value, icon, color }: { label: string; value: string; icon: keyof typeof Ionicons.glyphMap; color: string }) {
   return (
     <Card style={styles.statBox}>
+      <View style={[styles.statIcon, { backgroundColor: color + '1A' }]}>
+        <Ionicons name={icon} size={18} color={color} />
+      </View>
       <Text style={styles.statValue}>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
     </Card>
@@ -86,6 +96,7 @@ const styles = StyleSheet.create({
   header: { ...typography.h1 },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   statBox: { width: '31%', alignItems: 'center', paddingVertical: spacing.md },
+  statIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
   statValue: { ...typography.h3 },
   statLabel: { ...typography.caption, textAlign: 'center', marginTop: 2 },
   chart: { flexDirection: 'row', justifyContent: 'space-between', height: 120, marginTop: spacing.md, alignItems: 'flex-end' },
@@ -94,6 +105,7 @@ const styles = StyleSheet.create({
   chartBar: { width: '100%', backgroundColor: colors.primary, borderRadius: radius.sm },
   chartLabel: { ...typography.caption, marginTop: spacing.xs, fontSize: 10 },
   breakdownRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.md },
+  breakdownItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   breakdownCorrect: { color: colors.success, fontWeight: '700' },
   breakdownIncorrect: { color: colors.danger, fontWeight: '700' },
 });

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadow, spacing, typography } from '@/theme';
 import type { VocabularyLessonSummary } from '@/services/vocabularyService';
 
@@ -28,11 +29,16 @@ export function VocabularyLessonCard({ lesson, onPress }: VocabularyLessonCardPr
       <View style={styles.content}>
         <Text style={styles.title}>{lesson.title}</Text>
         <Text style={styles.description} numberOfLines={2}>{lesson.description}</Text>
-        <Text style={[styles.status, lesson.completed && styles.completed]}>
-          {lesson.completed ? '✓ ' : ''}{status}
-        </Text>
+        <View style={styles.statusRow}>
+          {lesson.completed && <Ionicons name="checkmark-circle" size={13} color={colors.success} />}
+          <Text style={[styles.status, lesson.completed && styles.completed]}>{status}</Text>
+        </View>
       </View>
-      <Text style={styles.chevron}>{lesson.completed ? '✓' : isAvailable ? '›' : '•'}</Text>
+      {lesson.completed ? (
+        <Ionicons name="checkmark-circle" size={22} color={colors.success} />
+      ) : isAvailable ? (
+        <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+      ) : null}
     </Pressable>
   );
 }
@@ -64,7 +70,7 @@ const styles = StyleSheet.create({
   content: { flex: 1, gap: 2 },
   title: { ...typography.h3 },
   description: { ...typography.caption, lineHeight: 17 },
-  status: { ...typography.caption, color: colors.primary, fontWeight: '700', marginTop: 2 },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 },
+  status: { ...typography.caption, color: colors.primary, fontWeight: '700' },
   completed: { color: colors.success },
-  chevron: { color: colors.primary, fontSize: 28, fontWeight: '400' },
 });

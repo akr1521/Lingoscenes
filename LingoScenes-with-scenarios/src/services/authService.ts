@@ -7,8 +7,27 @@ export interface AuthResult {
   needsEmailConfirmation?: boolean;
 }
 
+function extractErrorInfo(error: unknown): { message: string; code?: string } {
+  if (error instanceof Error) return { message: error.message };
+  if (typeof error === 'object' && error !== null) {
+    const record = error as { message?: unknown; code?: unknown; error_description?: unknown };
+    const message =
+      typeof record.message === 'string'
+        ? record.message
+        : typeof record.error_description === 'string'
+          ? record.error_description
+          : '';
+    const code = typeof record.code === 'string' ? record.code : undefined;
+    return { message, code };
+  }
+  return { message: typeof error === 'string' ? error : '' };
+}
+
 function mapAuthError(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
+  const { message, code } = extractErrorInfo(error);
+  if (code === 'PGRST205' || message.includes("Could not find the table 'public.profiles'")) {
+    return 'Database setup incomplete: the "profiles" table is missing in Supabase. Run the SQL migrations in supabase/migrations/.';
+  }
   if (message.includes('Invalid login credentials')) return 'Incorrect email or password.';
   if (message.includes('User already registered')) return 'An account with this email already exists.';
   if (message.includes('Email not confirmed')) return 'Please confirm your email before logging in.';
@@ -40,7 +59,7 @@ export const authService = {
     });
     if (error) return { error: mapAuthError(error) };
 
-    if (data.user) {
+    if (data.user && data.session) {
       await this.ensureProfile(data.user.id, email);
     }
 
@@ -53,7 +72,7 @@ export const authService = {
 
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) return { error: mapAuthError(error) };
-    if (data.user) {
+    if (data.user && data.session) {
       await this.ensureProfile(data.user.id, email);
     }
     return { error: null };
@@ -88,16 +107,28 @@ export const authService = {
       .from('profiles')
       .upsert({ id: userId, email }, { onConflict: 'id', ignoreDuplicates: true })
       .select('*')
-      .single();
-    if (error) {
+      .maybeSingle();
+    if (error || !data) {
       return this.getProfile(userId);
     }
     return data as Profile;
   },
 
-  async updateProfile(userId: string, updates: Partial<Profile>): Promise<AuthResult> {
-    const { error } = await supabase.from('profiles').update(updates).eq('id', userId);
+  async updateProfile(userId: string, updates: Partial<Profile>, fallbackEmail?: string): Promise<AuthResult> {
+    const { data, error } = await supabase
+      .from('profiles')
+      .update(updates)
+      .eq('id', userId)
+      .select('id')
+      .maybeSingle();
     if (error) return { error: mapAuthError(error) };
+
+    if (!data) {
+      const { error: upsertError } = await supabase
+        .from('profiles')
+        .upsert({ id: userId, email: fallbackEmail ?? '', ...updates }, { onConflict: 'id' });
+      if (upsertError) return { error: mapAuthError(upsertError) };
+    }
     return { error: null };
   },
 };

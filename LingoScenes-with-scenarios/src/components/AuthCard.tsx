@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadow, spacing, typography } from '@/theme';
 import { NightSky } from '@/components/NightSky';
 
@@ -19,7 +20,7 @@ export function AuthCard({
           <View style={styles.card}>
             <View style={styles.welcomeRow}>
               <View style={styles.avatar}>
-                <Text style={styles.avatarFace}>🙂</Text>
+                <Ionicons name="chatbubbles" size={30} color={colors.primary} />
               </View>
               <View style={styles.bubble}>
                 <Text style={styles.bubbleText}>{greeting}</Text>
@@ -64,7 +65,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarFace: { fontSize: 32 },
+
   bubble: {
     flex: 1,
     borderWidth: 1,

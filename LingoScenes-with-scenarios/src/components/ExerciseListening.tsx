@@ -19,11 +19,11 @@ export function ExerciseListening({ exercise, onAnswered }: Props) {
     <View style={styles.container}>
       <View style={styles.playerRow}>
         <Button
-          label={player.isPlaying ? '⏸ Pause' : '▶ Play audio'}
+          label={player.isPlaying ? 'Pause' : 'Play audio'}
           onPress={player.isPlaying ? player.pause : player.play}
           variant="secondary"
         />
-        <Button label="↺ Replay" onPress={player.replay} variant="ghost" />
+        <Button label="Replay" onPress={player.replay} variant="ghost" />
       </View>
       {player.state === 'error' && <Text style={styles.error}>Couldn't load audio for this exercise.</Text>}
 

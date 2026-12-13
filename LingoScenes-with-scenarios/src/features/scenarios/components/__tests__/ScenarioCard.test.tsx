@@ -32,20 +32,20 @@ describe('ScenarioCard', () => {
     expect(screen.getByText(/50% · 4 \/ 8 interactions/)).toBeTruthy();
   });
 
-  it('shows "✓ Completed" and "Practice Again" for a completed scenario (Test 3)', () => {
+  it('shows "Completed" and "Practice Again" for a completed scenario (Test 3)', () => {
     const scenario: ScenarioSummary = {
       ...baseScenario,
       progress: { status: 'COMPLETED', completedInteractions: 8, totalInteractions: 8, percentage: 100 },
     };
     render(<ScenarioCard scenario={scenario} onPress={jest.fn()} />);
-    expect(screen.getByText('✓ Completed')).toBeTruthy();
+    expect(screen.getByText('Completed')).toBeTruthy();
     expect(screen.getByText('Practice Again')).toBeTruthy();
   });
 
   it('shows the Premium badge and "View Scenario" for a locked premium scenario (Test 5: free user)', () => {
     const scenario: ScenarioSummary = { ...baseScenario, isPremium: true, isUnlocked: false };
     render(<ScenarioCard scenario={scenario} onPress={jest.fn()} />);
-    expect(screen.getByText('🔒 Premium')).toBeTruthy();
+    expect(screen.getByText('Premium')).toBeTruthy();
     expect(screen.getByText('View Scenario')).toBeTruthy();
   });
 

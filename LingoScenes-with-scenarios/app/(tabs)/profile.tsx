@@ -32,13 +32,13 @@ export default function ProfileScreen() {
       </View>
 
       <Card>
-        <Row label="Learning" value={`${language?.flag ?? ''} ${language?.label ?? '—'}`} />
+        <Row label="Learning" value={language?.label ?? '—'} />
         <Row label="Level" value={profile?.level ?? '—'} />
         <Row label="Daily goal" value={`${profile?.daily_goal_minutes ?? 10} min`} />
-        <Row label="Streak" value={`${profile?.streak_count ?? 0} days 🔥`} />
+        <Row label="Streak" value={`${profile?.streak_count ?? 0} days`} />
       </Card>
 
-      <Button label="⚙️ Settings" variant="secondary" onPress={() => router.push('/settings')} />
+      <Button label="Settings" variant="secondary" onPress={() => router.push('/settings')} />
       <Button label="Log out" variant="danger" onPress={handleLogout} />
     </ScrollView>
   );

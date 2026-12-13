@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, RefreshControl, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -18,6 +18,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const profile = useAuthStore((s) => s.profile);
   const userId = profile?.id;
+  const [refreshing, setRefreshing] = useState(false);
 
   const continueQuery = useQuery({
     queryKey: ['continue-learning', userId],
@@ -53,11 +54,14 @@ export default function HomeScreen() {
       contentContainerStyle={styles.container}
       refreshControl={
         <RefreshControl
-          refreshing={false}
-          onRefresh={() => {
-            continueQuery.refetch();
-            summaryQuery.refetch();
-            savedWordsQuery.refetch();
+          refreshing={refreshing}
+          onRefresh={async () => {
+            setRefreshing(true);
+            try {
+              await Promise.all([continueQuery.refetch(), summaryQuery.refetch(), savedWordsQuery.refetch()]);
+            } finally {
+              setRefreshing(false);
+            }
           }}
           tintColor={colors.primary}
         />

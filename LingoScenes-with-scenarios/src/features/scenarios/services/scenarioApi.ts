@@ -91,4 +91,29 @@ export const scenarioApi = {
     if (error) throw new ScenarioApiError('INTERNAL_ERROR', error.message);
     return unwrapOrThrow<StartScenarioResult>(data);
   },
+
+  /**
+   * Marks the current user's scenario session as completed. Written directly
+   * to `user_scenario_progress`, which is protected by an RLS policy that only
+   * lets a user modify their own rows (`auth.uid() = user_id`).
+   */
+  async completeScenario(scenarioId: string): Promise<void> {
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    if (userError) throw new ScenarioApiError('INTERNAL_ERROR', userError.message);
+    const userId = userData.user?.id;
+    if (!userId) throw new ScenarioApiError('UNAUTHORIZED', 'You must be signed in to complete a scenario.');
+
+    const now = new Date().toISOString();
+    const { error } = await supabase
+      .from('user_scenario_progress')
+      .update({
+        status: 'COMPLETED',
+        percentage: 100,
+        completed_at: now,
+        last_accessed_at: now,
+      })
+      .eq('user_id', userId)
+      .eq('scenario_id', scenarioId);
+    if (error) throw new ScenarioApiError('INTERNAL_ERROR', error.message);
+  },
 };

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/Button';
 import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
@@ -68,8 +69,8 @@ export default function VocabularyLessonScreen() {
     <View style={styles.screen}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.topBar}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Close lesson">
-          <Text style={styles.close}>✕</Text>
+        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Close lesson" hitSlop={8}>
+          <Ionicons name="close" size={24} color={colors.textSecondary} />
         </Pressable>
         <View style={styles.progressWrap}>
           <Text style={styles.lessonLabel}>Lesson {lesson.order_index}: {lesson.title}</Text>
@@ -133,7 +134,6 @@ export default function VocabularyLessonScreen() {
 const styles = StyleSheet.create({
   screen: { backgroundColor: colors.bg, flex: 1 },
   topBar: { alignItems: 'center', flexDirection: 'row', gap: spacing.md, padding: spacing.lg },
-  close: { color: colors.textSecondary, fontSize: 20 },
   progressWrap: { flex: 1, gap: spacing.xs },
   lessonLabel: { ...typography.caption, color: colors.textSecondary },
   content: { gap: spacing.xl, padding: spacing.lg, paddingTop: spacing.xl },

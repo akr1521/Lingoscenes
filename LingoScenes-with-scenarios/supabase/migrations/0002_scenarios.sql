@@ -602,6 +602,7 @@ declare
   v_is_premium boolean;
   v_total_interactions integer;
   v_status scenario_status;
+  v_progress_status scenario_progress_status;
   v_now timestamptz := now();
   v_resume text;
 begin
@@ -625,17 +626,21 @@ begin
   insert into user_scenario_progress (
     user_id, scenario_id, status, total_interactions, started_at, last_accessed_at
   ) values (
-    v_user_id, p_scenario_id, 'IN_PROGRESS', v_total_interactions, v_now, v_now
+    v_user_id, p_scenario_id, 'IN_PROGRESS'::scenario_progress_status, v_total_interactions, v_now, v_now
   )
   on conflict (user_id, scenario_id) do update
-    set status = case when user_scenario_progress.status = 'COMPLETED' then 'COMPLETED' else 'IN_PROGRESS' end,
+    set status = case
+          when user_scenario_progress.status = 'COMPLETED'::scenario_progress_status
+            then 'COMPLETED'::scenario_progress_status
+          else 'IN_PROGRESS'::scenario_progress_status
+        end,
         last_accessed_at = v_now,
         started_at = coalesce(user_scenario_progress.started_at, v_now)
-  returning coalesce(last_interaction_id, 'int_001'), status into v_resume, v_status;
+  returning coalesce(last_interaction_id, 'int_001'), status into v_resume, v_progress_status;
 
   return jsonb_build_object(
     'scenarioId', p_scenario_id,
-    'status', v_status,
+    'status', v_progress_status,
     'startedAt', v_now,
     'resumeInteractionId', v_resume
   );
@@ -647,10 +652,14 @@ $$;
 -- browse/search/category endpoints) client; base tables stay governed by
 -- the RLS policies above.
 -- =========================================================================
-grant execute on function public.scenario_is_unlocked(boolean, uuid) to anon, authenticated;
+revoke all on function public.scenario_is_unlocked(boolean, uuid) from public, anon, authenticated;
+revoke all on function public._scenario_summary_json(uuid, text, text, text, text, scenario_level, integer, boolean, uuid) from public, anon, authenticated;
+
 grant execute on function public.get_scenario_categories() to anon, authenticated;
 grant execute on function public.browse_scenarios(text, scenario_level, integer, boolean, integer, integer) to anon, authenticated;
+revoke all on function public.get_recommended_scenarios(integer) from public, anon;
 grant execute on function public.get_recommended_scenarios(integer) to authenticated;
 grant execute on function public.search_scenarios(text, integer, integer) to anon, authenticated;
 grant execute on function public.get_scenario_detail(uuid) to anon, authenticated;
+revoke all on function public.start_scenario(uuid) from public, anon;
 grant execute on function public.start_scenario(uuid) to authenticated;

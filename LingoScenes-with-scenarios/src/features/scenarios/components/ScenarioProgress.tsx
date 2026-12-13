@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography } from '@/theme';
 import { ProgressBar } from '@/components/ProgressBar';
 import type { ScenarioProgress as ScenarioProgressModel } from '../types/scenario.types';
@@ -12,7 +13,8 @@ export function ScenarioProgress({ progress }: { progress: ScenarioProgressModel
   if (progress.status === 'COMPLETED') {
     return (
       <View style={styles.completedRow}>
-        <Text style={styles.completedText}>✓ Completed</Text>
+        <Ionicons name="checkmark-circle" size={14} color={colors.success} />
+        <Text style={styles.completedText}>Completed</Text>
       </View>
     );
   }
@@ -34,6 +36,6 @@ export function ScenarioProgress({ progress }: { progress: ScenarioProgressModel
 const styles = StyleSheet.create({
   container: { gap: spacing.xs },
   caption: { ...typography.caption },
-  completedRow: { flexDirection: 'row', alignItems: 'center' },
+  completedRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   completedText: { color: colors.success, fontWeight: '700', fontSize: 13 },
 });

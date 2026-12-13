@@ -42,3 +42,19 @@ export function useStartScenario() {
     },
   });
 }
+
+/** Marks a scenario session complete and refreshes every view that shows progress. */
+export function useCompleteScenario() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (scenarioId: string): Promise<void> => scenarioApi.completeScenario(scenarioId),
+    onSuccess: (_result, scenarioId) => {
+      queryClient.invalidateQueries({ queryKey: ['scenarios', 'detail', scenarioId] });
+      queryClient.invalidateQueries({ queryKey: ['scenarios', 'list'] });
+      queryClient.invalidateQueries({ queryKey: ['scenarios', 'recommended'] });
+      queryClient.invalidateQueries({ queryKey: ['progress-full'] });
+      queryClient.invalidateQueries({ queryKey: ['progress-summary'] });
+    },
+  });
+}

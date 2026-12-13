@@ -1,14 +1,17 @@
 import React from 'react';
 import { Pressable, Text, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing } from '@/theme';
 
-const ICONS: Record<string, string> = {
-  heart: '❤️',
-  plane: '✈️',
-  home: '🏠',
-  briefcase: '💼',
-  sun: '☀️',
-  globe: '🌏',
+type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
+
+const ICONS: Record<string, IoniconName> = {
+  heart: 'heart',
+  plane: 'airplane',
+  home: 'home',
+  briefcase: 'briefcase',
+  sun: 'sunny',
+  globe: 'earth',
 };
 
 export function CategoryChip({
@@ -32,7 +35,9 @@ export function CategoryChip({
       accessibilityLabel={`${label} category${count !== undefined ? `, ${count} scenarios` : ''}`}
       style={({ pressed }) => [styles.chip, selected && styles.chipSelected, pressed && { opacity: 0.85 }]}
     >
-      {icon && ICONS[icon] && <Text style={styles.icon}>{ICONS[icon]}</Text>}
+      {icon && ICONS[icon] ? (
+        <Ionicons name={ICONS[icon]} size={14} color={selected ? colors.bg : colors.textSecondary} />
+      ) : null}
       <Text style={[styles.label, selected && styles.labelSelected]}>{label}</Text>
     </Pressable>
   );
@@ -52,7 +57,6 @@ const styles = StyleSheet.create({
     marginRight: spacing.sm,
   },
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  icon: { fontSize: 14 },
   label: { color: colors.textPrimary, fontWeight: '600', fontSize: 13 },
   labelSelected: { color: colors.bg },
 });
