@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { colors, spacing, typography } from '@/theme';
 import { useAuthStore } from '@/store/authStore';
@@ -32,7 +33,9 @@ export default function PracticeScreen() {
   if (!dueWords || dueWords.length === 0) {
     return (
       <View style={styles.center}>
-        <Text style={styles.emoji}>✅</Text>
+        <View style={[styles.stateIcon, { backgroundColor: colors.successLight }]}>
+          <Ionicons name="checkmark-done" size={36} color={colors.success} />
+        </View>
         <Text style={typography.h2}>All caught up!</Text>
         <Text style={styles.subtitle}>No vocabulary due for review right now. Save words from stories to build your queue.</Text>
       </View>
@@ -42,7 +45,9 @@ export default function PracticeScreen() {
   if (sessionDone) {
     return (
       <View style={styles.center}>
-        <Text style={styles.emoji}>🎉</Text>
+        <View style={[styles.stateIcon, { backgroundColor: colors.primaryBg }]}>
+          <Ionicons name="trophy" size={36} color={colors.primary} />
+        </View>
         <Text style={typography.h2}>Review complete</Text>
         <Button
           label="Review again"
@@ -92,8 +97,8 @@ export default function PracticeScreen() {
         <Button label="Show answer" onPress={() => setRevealed(true)} />
       ) : (
         <View style={styles.gradeRow}>
-          <Button label="😕 Didn't know" variant="secondary" onPress={() => grade(false)} style={{ flex: 1 }} />
-          <Button label="😊 Knew it" onPress={() => grade(true)} style={{ flex: 1 }} />
+          <Button label="Didn't know" variant="secondary" onPress={() => grade(false)} style={{ flex: 1 }} />
+          <Button label="Knew it" onPress={() => grade(true)} style={{ flex: 1 }} />
         </View>
       )}
     </View>
@@ -110,6 +115,6 @@ const styles = StyleSheet.create({
   example: { ...typography.bodyMuted, fontStyle: 'italic', textAlign: 'center' },
   gradeRow: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
   center: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, gap: spacing.sm },
-  emoji: { fontSize: 48 },
+  stateIcon: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
   subtitle: { ...typography.bodyMuted, textAlign: 'center' },
 });

@@ -106,7 +106,7 @@ export const progressService = {
 
   async getSummary(userId: string): Promise<ProgressSummary> {
     const [progressRes, attemptsRes, vocabRes, sessionsRes, profileRes] = await Promise.all([
-      supabase.from('user_progress').select('completed').eq('user_id', userId),
+      supabase.from('user_progress').select('story_id, completed').eq('user_id', userId),
       supabase.from('exercise_attempts').select('correct').eq('user_id', userId),
       supabase.from('user_vocabulary').select('status').eq('user_id', userId),
       supabase
@@ -118,6 +118,11 @@ export const progressService = {
     ]);
 
     const progressRows = progressRes.data ?? [];
+    // `user_progress` stores one row per scene plus a final aggregate row, so
+    // dedupe by story_id — otherwise each extra scene inflates "stories
+    // started" and "stories completed".
+    const startedStoryIds = new Set(progressRows.map((p) => p.story_id));
+    const completedStoryIds = new Set(progressRows.filter((p) => p.completed).map((p) => p.story_id));
     const attempts = attemptsRes.data ?? [];
     const vocabRows = vocabRes.data ?? [];
     const sessions = sessionsRes.data ?? [];
@@ -135,8 +140,8 @@ export const progressService = {
     }
 
     return {
-      storiesStarted: progressRows.length,
-      storiesCompleted: progressRows.filter((p) => p.completed).length,
+      storiesStarted: startedStoryIds.size,
+      storiesCompleted: completedStoryIds.size,
       exercisesCompleted: attempts.length,
       correctAnswers: attempts.filter((a) => a.correct).length,
       incorrectAnswers: attempts.filter((a) => !a.correct).length,

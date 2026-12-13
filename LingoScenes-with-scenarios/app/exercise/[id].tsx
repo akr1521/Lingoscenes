@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { colors, spacing, typography } from '@/theme';
@@ -48,7 +49,18 @@ export default function ExerciseSessionScreen() {
     const scorePct = Math.round((results.correct / results.total) * 100);
     return (
       <View style={styles.completionScreen}>
-        <Text style={styles.completionEmoji}>{scorePct >= 80 ? '🎉' : scorePct >= 50 ? '👍' : '💪'}</Text>
+        <View
+          style={[
+            styles.completionIcon,
+            { backgroundColor: scorePct >= 80 ? colors.successLight : scorePct >= 50 ? colors.warningLight : colors.dangerLight },
+          ]}
+        >
+          <Ionicons
+            name={scorePct >= 80 ? 'trophy' : scorePct >= 50 ? 'thumbs-up' : 'barbell'}
+            size={40}
+            color={scorePct >= 80 ? colors.success : scorePct >= 50 ? colors.warning : colors.danger}
+          />
+        </View>
         <Text style={styles.completionTitle}>Lesson complete!</Text>
         <Text style={styles.completionScore}>
           {results.correct} / {results.total} correct ({scorePct}%)
@@ -92,9 +104,11 @@ export default function ExerciseSessionScreen() {
     <View style={styles.screen}>
       <View style={styles.topBar}>
         <Pressable onPress={() => router.back()} accessibilityLabel="Close exercises">
-          <Text style={styles.close}>✕</Text>
+          <Ionicons name="close" size={22} color={colors.textSecondary} />
         </Pressable>
-        <ProgressBar progress={(index / exercises.length) * 100} height={6} />
+        <View style={{ flex: 1 }}>
+          <ProgressBar progress={(index / exercises.length) * 100} height={6} />
+        </View>
         <Text style={styles.counter}>
           {index + 1}/{exercises.length}
         </Text>
@@ -145,7 +159,6 @@ function renderExercise(exercise: Exercise, onAnswered: (answer: string, correct
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   topBar: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg },
-  close: { fontSize: 20, color: colors.textSecondary },
   counter: { ...typography.caption },
   body: { flex: 1, padding: spacing.xl },
   feedbackBar: {
@@ -161,7 +174,7 @@ const styles = StyleSheet.create({
   feedbackTitle: { ...typography.h3 },
   feedbackExplanation: { ...typography.bodyMuted, marginTop: 2 },
   completionScreen: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
-  completionEmoji: { fontSize: 56 },
+  completionIcon: { width: 88, height: 88, borderRadius: 44, alignItems: 'center', justifyContent: 'center' },
   completionTitle: { ...typography.h1, marginTop: spacing.md },
   completionScore: { ...typography.bodyMuted, marginTop: spacing.xs },
 });

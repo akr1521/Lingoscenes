@@ -23,15 +23,18 @@ export function AuthField({
   accessibilityLabel?: string;
 }) {
   const [hidden, setHidden] = useState(!!secureTextEntry);
+  const [focused, setFocused] = useState(false);
 
   return (
     <View style={styles.wrap}>
       <Text style={styles.label}>{label}</Text>
-      <View style={styles.inputRow}>
+      <View style={[styles.inputRow, focused && styles.inputRowFocused]}>
         <TextInput
           style={styles.input}
           value={value}
           onChangeText={onChangeText}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           placeholder={placeholder}
           placeholderTextColor={colors.textMuted}
           autoCapitalize="none"
@@ -63,6 +66,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     backgroundColor: colors.surface,
     minHeight: 52,
+  },
+  inputRowFocused: {
+    borderColor: colors.primary,
+    borderWidth: 1.5,
   },
   input: {
     flex: 1,

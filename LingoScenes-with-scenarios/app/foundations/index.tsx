@@ -43,7 +43,12 @@ export default function FoundationsHubScreen() {
           <View style={{ flex: 1 }}>
             <Text style={styles.cardTitle}>Alphabet & pronunciation</Text>
             <Text style={styles.cardSubtitle}>Learn the core letters and sounds of your language.</Text>
-            {progress?.alphabet_completed_at && <Text style={styles.completed}>✓ Completed</Text>}
+            {progress?.alphabet_completed_at && (
+              <View style={styles.completedRow}>
+                <Ionicons name="checkmark-circle" size={13} color={colors.success} />
+                <Text style={styles.completed}>Completed</Text>
+              </View>
+            )}
           </View>
           <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
         </Pressable>
@@ -60,7 +65,12 @@ export default function FoundationsHubScreen() {
           <View style={{ flex: 1 }}>
             <Text style={styles.cardTitle}>Survival phrases</Text>
             <Text style={styles.cardSubtitle}>Greetings, essentials, emergencies, dining, and directions.</Text>
-            {progress?.phrases_completed_at && <Text style={styles.completed}>✓ Completed</Text>}
+            {progress?.phrases_completed_at && (
+              <View style={styles.completedRow}>
+                <Ionicons name="checkmark-circle" size={13} color={colors.success} />
+                <Text style={styles.completed}>Completed</Text>
+              </View>
+            )}
           </View>
           <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
         </Pressable>
@@ -88,5 +98,6 @@ const styles = StyleSheet.create({
   iconWrap: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   cardTitle: { ...typography.h3 },
   cardSubtitle: { ...typography.caption, marginTop: 2 },
-  completed: { ...typography.caption, color: colors.success, fontWeight: '700', marginTop: 4 },
+  completedRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
+  completed: { ...typography.caption, color: colors.success, fontWeight: '700' },
 });

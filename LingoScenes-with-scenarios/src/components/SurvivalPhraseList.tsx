@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadow, spacing, typography } from '@/theme';
 import { foundationsService } from '@/services/foundationsService';
 import { useAudioPlayer } from '@/hooks/useAudioPlayer';
@@ -73,7 +74,7 @@ function PhraseRow({ phrase }: { phrase: SurvivalPhrase }) {
       </View>
       {phrase.audio_url && (
         <Pressable onPress={audio.isPlaying ? audio.pause : audio.replay} style={styles.iconButton} accessibilityLabel="Play pronunciation">
-          <Text style={{ fontSize: 18 }}>{audio.isPlaying ? '⏸' : '🔊'}</Text>
+          <Ionicons name={audio.isPlaying ? 'pause' : 'volume-high'} size={20} color={colors.primary} />
         </Pressable>
       )}
     </View>

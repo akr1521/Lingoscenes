@@ -67,10 +67,10 @@ export function WordPopover({ visible, word, language, userId, onClose }: WordPo
 
               <View style={styles.actionsRow}>
                 {entry.audio_url && (
-                  <Button label="🔊 Play" onPress={playPronunciation} variant="secondary" style={{ flex: 1 }} />
+                  <Button label="Play" onPress={playPronunciation} variant="secondary" style={{ flex: 1 }} />
                 )}
                 <Button
-                  label={saved ? '✓ Saved' : 'Save word'}
+                  label={saved ? 'Saved' : 'Save word'}
                   onPress={handleSave}
                   disabled={saved}
                   style={{ flex: 1 }}

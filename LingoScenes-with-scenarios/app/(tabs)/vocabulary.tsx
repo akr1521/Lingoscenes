@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, FlatList, Pressable, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Audio } from 'expo-av';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -119,11 +120,11 @@ export default function VocabularyScreen() {
             </View>
             {item.vocabulary.audio_url && (
               <Pressable onPress={() => playAudio(item.vocabulary.audio_url!)} style={styles.iconButton} accessibilityLabel="Play pronunciation">
-                <Text style={{ fontSize: 18 }}>🔊</Text>
+                <Ionicons name="volume-high-outline" size={20} color={colors.primary} />
               </Pressable>
             )}
             <Pressable onPress={() => removeWord(item)} style={styles.iconButton} accessibilityLabel="Remove word">
-              <Text style={{ fontSize: 18 }}>🗑️</Text>
+              <Ionicons name="trash-outline" size={20} color={colors.danger} />
             </Pressable>
           </View>
         )}

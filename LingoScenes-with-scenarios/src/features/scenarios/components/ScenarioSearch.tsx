@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, TextInput, Pressable, Text, StyleSheet } from 'react-native';
+import { View, TextInput, Pressable, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing, typography } from '@/theme';
 
 const DEBOUNCE_MS = 350;
@@ -49,7 +50,7 @@ export function ScenarioSearch({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.icon}>🔍</Text>
+      <Ionicons name="search" size={18} color={colors.textMuted} />
       <TextInput
         value={localValue}
         onChangeText={handleChange}
@@ -62,7 +63,7 @@ export function ScenarioSearch({
       />
       {localValue.length > 0 && (
         <Pressable onPress={handleClear} accessibilityRole="button" accessibilityLabel="Clear search" hitSlop={8}>
-          <Text style={styles.clear}>✕</Text>
+          <Ionicons name="close-circle" size={18} color={colors.textMuted} />
         </Pressable>
       )}
     </View>
@@ -81,7 +82,5 @@ const styles = StyleSheet.create({
     height: 46,
     gap: spacing.sm,
   },
-  icon: { fontSize: 15 },
   input: { flex: 1, ...typography.body, padding: 0 },
-  clear: { color: colors.textMuted, fontSize: 15, fontWeight: '700' },
 });

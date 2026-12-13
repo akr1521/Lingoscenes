@@ -18,10 +18,10 @@ insert into categories (id, name, slug, icon, display_order) values
 -- PERSONAS (selected during onboarding; feed get_recommended_scenarios)
 -- =========================================================================
 insert into personas (id, slug, name, description) values
-  ('p0000000-0000-0000-0000-000000000001', 'partner-is-indian', 'My partner is Indian', 'Learning Hindi to connect with a partner and their family'),
-  ('p0000000-0000-0000-0000-000000000002', 'travel-to-india', 'Traveling to India', 'Learning Hindi for an upcoming trip'),
-  ('p0000000-0000-0000-0000-000000000003', 'work-with-india', 'Working with Indian colleagues', 'Learning Hindi for office/work contexts'),
-  ('p0000000-0000-0000-0000-000000000004', 'general-interest', 'General interest', 'Learning Hindi for culture and general enrichment');
+  ('d0000000-0000-0000-0000-000000000001', 'partner-is-indian', 'My partner is Indian', 'Learning Hindi to connect with a partner and their family'),
+  ('d0000000-0000-0000-0000-000000000002', 'travel-to-india', 'Traveling to India', 'Learning Hindi for an upcoming trip'),
+  ('d0000000-0000-0000-0000-000000000003', 'work-with-india', 'Working with Indian colleagues', 'Learning Hindi for office/work contexts'),
+  ('d0000000-0000-0000-0000-000000000004', 'general-interest', 'General interest', 'Learning Hindi for culture and general enrichment');
 
 -- =========================================================================
 -- SCENARIOS + their current published version
@@ -34,7 +34,7 @@ declare
   v_version_id uuid;
 begin
   -- 1. Meeting Your Partner's Parents
-  v_scenario_id := 's0000000-0000-0000-0000-000000000001';
+  v_scenario_id := 'e0000000-0000-0000-0000-000000000001';
   insert into scenarios (id, slug, status) values (v_scenario_id, 'meeting-your-partners-parents', 'published');
   insert into scenario_versions (id, scenario_id, version_number, title, description, level, duration_minutes, thumbnail_url, is_premium, objectives, interaction_count, phrase_count, cultural_note_count, published_at)
   values (uuid_generate_v4(), v_scenario_id, 1, 'Meeting Your Partner''s Parents',
@@ -45,10 +45,10 @@ begin
   returning id into v_version_id;
   update scenarios set current_version_id = v_version_id where id = v_scenario_id;
   insert into scenario_categories (scenario_id, category_id) values (v_scenario_id, 'c0000000-0000-0000-0000-000000000001'), (v_scenario_id, 'c0000000-0000-0000-0000-000000000003');
-  insert into scenario_personas (scenario_id, persona_id, relevance) values (v_scenario_id, 'p0000000-0000-0000-0000-000000000001', 10);
+  insert into scenario_personas (scenario_id, persona_id, relevance) values (v_scenario_id, 'd0000000-0000-0000-0000-000000000001', 10);
 
   -- 2. Ordering Food
-  v_scenario_id := 's0000000-0000-0000-0000-000000000002';
+  v_scenario_id := 'e0000000-0000-0000-0000-000000000002';
   insert into scenarios (id, slug, status) values (v_scenario_id, 'ordering-food', 'published');
   insert into scenario_versions (id, scenario_id, version_number, title, description, level, duration_minutes, thumbnail_url, is_premium, objectives, interaction_count, phrase_count, cultural_note_count, published_at)
   values (uuid_generate_v4(), v_scenario_id, 1, 'Ordering Food',
@@ -59,10 +59,10 @@ begin
   returning id into v_version_id;
   update scenarios set current_version_id = v_version_id where id = v_scenario_id;
   insert into scenario_categories (scenario_id, category_id) values (v_scenario_id, 'c0000000-0000-0000-0000-000000000002'), (v_scenario_id, 'c0000000-0000-0000-0000-000000000005');
-  insert into scenario_personas (scenario_id, persona_id, relevance) values (v_scenario_id, 'p0000000-0000-0000-0000-000000000002', 8);
+  insert into scenario_personas (scenario_id, persona_id, relevance) values (v_scenario_id, 'd0000000-0000-0000-0000-000000000002', 8);
 
   -- 3. Talking to Grandparents
-  v_scenario_id := 's0000000-0000-0000-0000-000000000003';
+  v_scenario_id := 'e0000000-0000-0000-0000-000000000003';
   insert into scenarios (id, slug, status) values (v_scenario_id, 'talking-to-grandparents', 'published');
   insert into scenario_versions (id, scenario_id, version_number, title, description, level, duration_minutes, thumbnail_url, is_premium, objectives, interaction_count, phrase_count, cultural_note_count, published_at)
   values (uuid_generate_v4(), v_scenario_id, 1, 'Talking to Grandparents',
@@ -73,10 +73,10 @@ begin
   returning id into v_version_id;
   update scenarios set current_version_id = v_version_id where id = v_scenario_id;
   insert into scenario_categories (scenario_id, category_id) values (v_scenario_id, 'c0000000-0000-0000-0000-000000000003');
-  insert into scenario_personas (scenario_id, persona_id, relevance) values (v_scenario_id, 'p0000000-0000-0000-0000-000000000001', 6);
+  insert into scenario_personas (scenario_id, persona_id, relevance) values (v_scenario_id, 'd0000000-0000-0000-0000-000000000001', 6);
 
   -- 4. Taking an Auto-Rickshaw
-  v_scenario_id := 's0000000-0000-0000-0000-000000000004';
+  v_scenario_id := 'e0000000-0000-0000-0000-000000000004';
   insert into scenarios (id, slug, status) values (v_scenario_id, 'taking-an-auto-rickshaw', 'published');
   insert into scenario_versions (id, scenario_id, version_number, title, description, level, duration_minutes, thumbnail_url, is_premium, objectives, interaction_count, phrase_count, cultural_note_count, published_at)
   values (uuid_generate_v4(), v_scenario_id, 1, 'Taking an Auto-Rickshaw',
@@ -87,10 +87,10 @@ begin
   returning id into v_version_id;
   update scenarios set current_version_id = v_version_id where id = v_scenario_id;
   insert into scenario_categories (scenario_id, category_id) values (v_scenario_id, 'c0000000-0000-0000-0000-000000000002'), (v_scenario_id, 'c0000000-0000-0000-0000-000000000005');
-  insert into scenario_personas (scenario_id, persona_id, relevance) values (v_scenario_id, 'p0000000-0000-0000-0000-000000000002', 9);
+  insert into scenario_personas (scenario_id, persona_id, relevance) values (v_scenario_id, 'd0000000-0000-0000-0000-000000000002', 9);
 
   -- 5. Introducing Yourself
-  v_scenario_id := 's0000000-0000-0000-0000-000000000005';
+  v_scenario_id := 'e0000000-0000-0000-0000-000000000005';
   insert into scenarios (id, slug, status) values (v_scenario_id, 'introducing-yourself', 'published');
   insert into scenario_versions (id, scenario_id, version_number, title, description, level, duration_minutes, thumbnail_url, is_premium, objectives, interaction_count, phrase_count, cultural_note_count, published_at)
   values (uuid_generate_v4(), v_scenario_id, 1, 'Introducing Yourself',
@@ -102,11 +102,11 @@ begin
   update scenarios set current_version_id = v_version_id where id = v_scenario_id;
   insert into scenario_categories (scenario_id, category_id) values (v_scenario_id, 'c0000000-0000-0000-0000-000000000005');
   insert into scenario_personas (scenario_id, persona_id, relevance) values
-    (v_scenario_id, 'p0000000-0000-0000-0000-000000000004', 10),
-    (v_scenario_id, 'p0000000-0000-0000-0000-000000000002', 5);
+    (v_scenario_id, 'd0000000-0000-0000-0000-000000000004', 10),
+    (v_scenario_id, 'd0000000-0000-0000-0000-000000000002', 5);
 
   -- 6. Office Small Talk
-  v_scenario_id := 's0000000-0000-0000-0000-000000000006';
+  v_scenario_id := 'e0000000-0000-0000-0000-000000000006';
   insert into scenarios (id, slug, status) values (v_scenario_id, 'office-small-talk', 'published');
   insert into scenario_versions (id, scenario_id, version_number, title, description, level, duration_minutes, thumbnail_url, is_premium, objectives, interaction_count, phrase_count, cultural_note_count, published_at)
   values (uuid_generate_v4(), v_scenario_id, 1, 'Office Small Talk',
@@ -117,10 +117,10 @@ begin
   returning id into v_version_id;
   update scenarios set current_version_id = v_version_id where id = v_scenario_id;
   insert into scenario_categories (scenario_id, category_id) values (v_scenario_id, 'c0000000-0000-0000-0000-000000000004');
-  insert into scenario_personas (scenario_id, persona_id, relevance) values (v_scenario_id, 'p0000000-0000-0000-0000-000000000003', 10);
+  insert into scenario_personas (scenario_id, persona_id, relevance) values (v_scenario_id, 'd0000000-0000-0000-0000-000000000003', 10);
 
   -- 7. Shopping
-  v_scenario_id := 's0000000-0000-0000-0000-000000000007';
+  v_scenario_id := 'e0000000-0000-0000-0000-000000000007';
   insert into scenarios (id, slug, status) values (v_scenario_id, 'shopping', 'published');
   insert into scenario_versions (id, scenario_id, version_number, title, description, level, duration_minutes, thumbnail_url, is_premium, objectives, interaction_count, phrase_count, cultural_note_count, published_at)
   values (uuid_generate_v4(), v_scenario_id, 1, 'Shopping',
@@ -133,7 +133,7 @@ begin
   insert into scenario_categories (scenario_id, category_id) values (v_scenario_id, 'c0000000-0000-0000-0000-000000000002'), (v_scenario_id, 'c0000000-0000-0000-0000-000000000005');
 
   -- 8. Talking to a Doctor
-  v_scenario_id := 's0000000-0000-0000-0000-000000000008';
+  v_scenario_id := 'e0000000-0000-0000-0000-000000000008';
   insert into scenarios (id, slug, status) values (v_scenario_id, 'talking-to-a-doctor', 'published');
   insert into scenario_versions (id, scenario_id, version_number, title, description, level, duration_minutes, thumbnail_url, is_premium, objectives, interaction_count, phrase_count, cultural_note_count, published_at)
   values (uuid_generate_v4(), v_scenario_id, 1, 'Talking to a Doctor',
@@ -146,7 +146,7 @@ begin
   insert into scenario_categories (scenario_id, category_id) values (v_scenario_id, 'c0000000-0000-0000-0000-000000000005');
 
   -- 9. Attending an Indian Wedding
-  v_scenario_id := 's0000000-0000-0000-0000-000000000009';
+  v_scenario_id := 'e0000000-0000-0000-0000-000000000009';
   insert into scenarios (id, slug, status) values (v_scenario_id, 'attending-an-indian-wedding', 'published');
   insert into scenario_versions (id, scenario_id, version_number, title, description, level, duration_minutes, thumbnail_url, is_premium, objectives, interaction_count, phrase_count, cultural_note_count, published_at)
   values (uuid_generate_v4(), v_scenario_id, 1, 'Attending an Indian Wedding',
@@ -157,5 +157,5 @@ begin
   returning id into v_version_id;
   update scenarios set current_version_id = v_version_id where id = v_scenario_id;
   insert into scenario_categories (scenario_id, category_id) values (v_scenario_id, 'c0000000-0000-0000-0000-000000000001'), (v_scenario_id, 'c0000000-0000-0000-0000-000000000006');
-  insert into scenario_personas (scenario_id, persona_id, relevance) values (v_scenario_id, 'p0000000-0000-0000-0000-000000000001', 9);
+  insert into scenario_personas (scenario_id, persona_id, relevance) values (v_scenario_id, 'd0000000-0000-0000-0000-000000000001', 9);
 end $$;

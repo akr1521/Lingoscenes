@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, Image, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing, typography, shadow } from '@/theme';
 import { DifficultyBadge } from './DifficultyBadge';
 import { PremiumBadge } from './PremiumBadge';
@@ -30,12 +31,12 @@ export function FeaturedScenarioCard({ scenario, onPress }: { scenario: Recommen
           />
         ) : (
           <View style={[styles.thumbnail, styles.thumbnailFallback]}>
-            <Text style={{ fontSize: 24 }}>🎬</Text>
+            <Ionicons name="film-outline" size={26} color={colors.primary} />
           </View>
         )}
         {state === 'premium_locked' && (
           <View style={styles.lockBadge}>
-            <Text>🔒</Text>
+            <Ionicons name="lock-closed" size={13} color={colors.textInverse} />
           </View>
         )}
       </View>
@@ -48,7 +49,8 @@ export function FeaturedScenarioCard({ scenario, onPress }: { scenario: Recommen
         </Text>
         <View style={styles.metaRow}>
           <DifficultyBadge level={scenario.level} />
-          <Text style={styles.meta}>⏱ {scenario.durationMinutes} min</Text>
+          <Ionicons name="time-outline" size={12} color={colors.textMuted} />
+          <Text style={styles.meta}>{scenario.durationMinutes} min</Text>
         </View>
         {state === 'premium_locked' && <PremiumBadge />}
       </View>

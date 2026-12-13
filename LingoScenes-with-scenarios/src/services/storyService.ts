@@ -43,7 +43,18 @@ export const storyService = {
 
     if (progressError) throw progressError;
 
-    const progressByStory = new Map(progressRows?.map((p) => [p.story_id, p]));
+    // A story can have several `user_progress` rows (one per scene plus a
+    // final aggregate row with scene_id = null). We must aggregate across all
+    // of them, otherwise a per-scene row (completed = false) can overwrite the
+    // completed aggregate row and a finished story shows as incomplete.
+    const progressByStory = new Map<string, { completion_percentage: number; completed: boolean }>();
+    for (const row of progressRows ?? []) {
+      const prev = progressByStory.get(row.story_id);
+      progressByStory.set(row.story_id, {
+        completion_percentage: Math.max(prev?.completion_percentage ?? 0, row.completion_percentage ?? 0),
+        completed: (prev?.completed ?? false) || !!row.completed,
+      });
+    }
 
     return stories.map((story) => {
       const progress = progressByStory.get(story.id);

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, withSequence, withTiming } from 'react-native-reanimated';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing, typography } from '@/theme';
 import type { Exercise } from '@/types/database';
 
@@ -88,8 +89,8 @@ function OptionButton({
         ]}
       >
         <Text style={styles.optionText}>{label}</Text>
-        {state === 'correct' && <Text style={styles.icon}>✓</Text>}
-        {state === 'incorrect' && <Text style={styles.icon}>✕</Text>}
+        {state === 'correct' && <Ionicons name="checkmark-circle" size={20} color={colors.success} />}
+        {state === 'incorrect' && <Ionicons name="close-circle" size={20} color={colors.danger} />}
       </Pressable>
     </Animated.View>
   );
@@ -113,5 +114,4 @@ const styles = StyleSheet.create({
   optionCorrect: { borderColor: colors.success, backgroundColor: colors.success + '20' },
   optionIncorrect: { borderColor: colors.danger, backgroundColor: colors.danger + '20' },
   optionText: { ...typography.body, flexShrink: 1 },
-  icon: { ...typography.h3 },
 });

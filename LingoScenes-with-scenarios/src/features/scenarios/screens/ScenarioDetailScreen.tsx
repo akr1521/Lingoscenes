@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { View, Text, Image, ScrollView, StyleSheet, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing, typography } from '@/theme';
 import { Button } from '@/components/Button';
 import { LoadingState } from '@/components/LoadingState';
@@ -74,12 +75,12 @@ export function ScenarioDetailScreen({ scenarioId }: { scenarioId: string }) {
           <Image source={{ uri: scenario.thumbnailUrl }} style={styles.thumbnail} />
         ) : (
           <View style={[styles.thumbnail, styles.thumbnailFallback]}>
-            <Text style={{ fontSize: 36 }}>🎬</Text>
+            <Ionicons name="film-outline" size={40} color={colors.primary} />
           </View>
         )}
         {locked && (
           <View style={styles.lockBadge}>
-            <Text style={{ fontSize: 18 }}>🔒</Text>
+            <Ionicons name="lock-closed" size={18} color={colors.textInverse} />
           </View>
         )}
       </View>
@@ -91,10 +92,13 @@ export function ScenarioDetailScreen({ scenarioId }: { scenarioId: string }) {
 
       <View style={styles.metaRow}>
         <DifficultyBadge level={scenario.level} />
-        <Text style={styles.meta}>⏱ {scenario.durationMinutes} min</Text>
+        <View style={styles.metaInline}>
+          <Ionicons name="time-outline" size={13} color={colors.textMuted} />
+          <Text style={styles.meta}>{scenario.durationMinutes} min</Text>
+        </View>
         {scenario.categories.map((c) => (
           <Text key={c.id} style={styles.meta}>
-            {c.name}
+            · {c.name}
           </Text>
         ))}
       </View>
@@ -102,30 +106,32 @@ export function ScenarioDetailScreen({ scenarioId }: { scenarioId: string }) {
       <Text style={styles.description}>{scenario.description}</Text>
 
       {isCompleted && (
-        <View style={styles.progressBanner}>
-          <Text style={styles.progressBannerText}>✓ Completed</Text>
+        <View style={[styles.progressBanner, styles.progressBannerDone]}>
+          <Ionicons name="checkmark-circle" size={16} color={colors.success} />
+          <Text style={[styles.progressBannerText, { color: colors.success }]}>Completed</Text>
         </View>
       )}
       {isInProgress && scenario.progress && (
         <View style={styles.progressBanner}>
+          <Ionicons name="trending-up" size={16} color={colors.primary} />
           <Text style={styles.progressBannerText}>{Math.round(scenario.progress.percentage)}% complete</Text>
         </View>
       )}
 
       <Text style={styles.sectionTitle}>What you'll learn</Text>
       <View style={styles.objectivesList}>
-        {scenario.objectives.map((objective, i) => (
+        {(scenario.objectives ?? []).map((objective, i) => (
           <View key={i} style={styles.objectiveRow}>
-            <Text style={styles.objectiveBullet}>•</Text>
+            <Ionicons name="checkmark-circle-outline" size={18} color={colors.primary} style={{ marginTop: 2 }} />
             <Text style={styles.objectiveText}>{objective}</Text>
           </View>
         ))}
       </View>
 
       <View style={styles.statsRow}>
-        <Stat label="Interactions" value={scenario.stats.interactionCount} />
-        <Stat label="Phrases" value={scenario.stats.phraseCount} />
-        <Stat label="Cultural notes" value={scenario.stats.culturalNoteCount} />
+        <Stat label="Interactions" value={scenario.stats?.interactionCount ?? 0} />
+        <Stat label="Phrases" value={scenario.stats?.phraseCount ?? 0} />
+        <Stat label="Cultural notes" value={scenario.stats?.culturalNoteCount ?? 0} />
       </View>
 
       <Button
@@ -170,18 +176,22 @@ const styles = StyleSheet.create({
   title: { ...typography.h1, fontSize: 24, flexShrink: 1 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm, flexWrap: 'wrap' },
   meta: { ...typography.caption },
+  metaInline: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   description: { ...typography.body, marginTop: spacing.md },
   progressBanner: {
     marginTop: spacing.md,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: colors.primaryBg,
     borderRadius: radius.md,
     padding: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
   },
+  progressBannerDone: { backgroundColor: colors.successLight },
   progressBannerText: { ...typography.bodyMuted, fontWeight: '700', color: colors.primary },
   sectionTitle: { ...typography.h2, fontSize: 18, marginTop: spacing.lg, marginBottom: spacing.sm },
   objectivesList: { gap: spacing.xs },
-  objectiveRow: { flexDirection: 'row', gap: spacing.sm },
-  objectiveBullet: { color: colors.primary, fontWeight: '700' },
+  objectiveRow: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
   objectiveText: { ...typography.body, flexShrink: 1 },
   statsRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.lg, gap: spacing.sm },
   stat: { flex: 1, alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.sm, borderWidth: 1, borderColor: colors.border },

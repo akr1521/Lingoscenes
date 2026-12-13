@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { spacing, typography } from '@/theme';
+import { Ionicons } from '@expo/vector-icons';
+import { colors, spacing, typography } from '@/theme';
 import { Button } from './Button';
 
 export function ErrorState({
@@ -12,7 +13,9 @@ export function ErrorState({
 }) {
   return (
     <View style={styles.container} accessibilityRole="alert">
-      <Text style={styles.emoji}>⚠️</Text>
+      <View style={styles.iconWrap}>
+        <Ionicons name="alert-circle" size={30} color={colors.danger} />
+      </View>
       <Text style={styles.message}>{message}</Text>
       {onRetry && <Button label="Try again" onPress={onRetry} variant="secondary" style={{ marginTop: spacing.md }} />}
     </View>
@@ -21,6 +24,6 @@ export function ErrorState({
 
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, gap: spacing.sm },
-  emoji: { fontSize: 32 },
+  iconWrap: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.danger + '1A' },
   message: { ...typography.bodyMuted, textAlign: 'center' },
 });
