@@ -4,7 +4,6 @@ import { colors, radius, spacing, typography } from '@/theme';
 import { DifficultyBadge } from './DifficultyBadge';
 import { PremiumBadge } from './PremiumBadge';
 import { ScenarioProgress } from './ScenarioProgress';
-import { Button } from '@/components/Button';
 import { getScenarioCardState, getScenarioCardCta } from '../utils/scenarioCardState';
 import type { ScenarioSummary } from '../types/scenario.types';
 
@@ -68,12 +67,12 @@ export function ScenarioCard({ scenario, onPress }: { scenario: ScenarioSummary;
 
         {scenario.progress && <ScenarioProgress progress={scenario.progress} />}
 
-        <Button
-          label={cta}
-          onPress={onPress}
-          variant={state === 'completed' ? 'secondary' : 'primary'}
-          style={styles.cta}
-        />
+        {/* Visual CTA pill inside the card Pressable — avoids nesting <button> inside <button> on web */}
+        <View style={[styles.cta, state === 'completed' ? styles.ctaSecondary : styles.ctaPrimary]}>
+          <Text style={[styles.ctaLabel, state === 'completed' ? styles.ctaLabelSecondary : styles.ctaLabelPrimary]}>
+            {cta}
+          </Text>
+        </View>
       </View>
     </Pressable>
   );
@@ -108,5 +107,31 @@ const styles = StyleSheet.create({
   description: { ...typography.bodyMuted },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   meta: { ...typography.caption },
-  cta: { marginTop: spacing.sm, minHeight: 44 },
+  cta: {
+    marginTop: spacing.sm,
+    minHeight: 44,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+  },
+  ctaPrimary: {
+    backgroundColor: colors.primary,
+  },
+  ctaSecondary: {
+    backgroundColor: colors.primaryBg,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+  },
+  ctaLabel: {
+    ...typography.button,
+  },
+  ctaLabelPrimary: {
+    color: colors.textInverse,
+    fontWeight: '600',
+  },
+  ctaLabelSecondary: {
+    color: colors.primary,
+    fontWeight: '600',
+  },
 });

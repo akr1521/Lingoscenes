@@ -53,8 +53,9 @@ export function WordPopover({ visible, word, language, userId, onClose }: WordPo
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close word details">
-        <Pressable style={styles.panel} onPress={(e) => e.stopPropagation()}>
+      <View style={styles.backdrop}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close word details" />
+        <View style={styles.panel}>
           {loading ? (
             <ActivityIndicator color={colors.primary} />
           ) : entry ? (
@@ -80,8 +81,8 @@ export function WordPopover({ visible, word, language, userId, onClose }: WordPo
           ) : (
             <Text style={styles.notFound}>No definition found for “{word}” yet.</Text>
           )}
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
 import { colors, spacing, typography, radius } from '@/theme';
 import { DAILY_GOAL_OPTIONS } from '@/constants/languages';
 import { useAppStore } from '@/store/appStore';
@@ -9,32 +10,59 @@ import { ProgressBar } from '@/components/ProgressBar';
 import { Button } from '@/components/Button';
 
 export default function GoalsScreen() {
+  const router = useRouter();
   const { onboardingDraft, setOnboardingField, clearOnboardingDraft } = useAppStore();
-  const { session, setProfile, reset } = useAuthStore();
+  const { session, profile: existingProfile, setProfile, reset } = useAuthStore();
   const [loading, setLoading] = useState(false);
   const [logoutLoading, setLogoutLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const selected = onboardingDraft.dailyGoalMinutes;
 
   const finishOnboarding = async () => {
-    if (!session?.user || !selected || !onboardingDraft.learningLanguage || !onboardingDraft.level) return;
+    if (!session?.user) {
+      setError('Your session expired. Please sign in again.');
+      return;
+    }
+    if (!selected) return;
+
+    const learningLanguage = onboardingDraft.learningLanguage ?? existingProfile?.learning_language;
+    const level = onboardingDraft.level ?? existingProfile?.level;
+
+    if (!learningLanguage) {
+      router.replace('/(onboarding)/language');
+      return;
+    }
+    if (!level) {
+      router.replace('/(onboarding)/level');
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
-    const { error } = await authService.updateProfile(session.user.id, {
-      learning_language: onboardingDraft.learningLanguage,
-      level: onboardingDraft.level,
-      daily_goal_minutes: selected,
-      onboarding_completed: true,
-    });
+    const { error } = await authService.updateProfile(
+      session.user.id,
+      {
+        learning_language: learningLanguage,
+        level,
+        daily_goal_minutes: selected,
+        onboarding_completed: true,
+      },
+      session.user.email ?? ''
+    );
 
-    setLoading(false);
     if (error) {
+      setLoading(false);
       setError(error);
       return;
     }
 
     const profile = await authService.getProfile(session.user.id);
+    setLoading(false);
+    if (!profile) {
+      setError('Saved your goal, but could not load your profile. Please try again.');
+      return;
+    }
     setProfile(profile);
     clearOnboardingDraft();
     // Root layout's route guard will redirect to (tabs)/home once profile updates.

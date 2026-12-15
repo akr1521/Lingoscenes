@@ -5,20 +5,39 @@ import type { Profile } from '@/types/database';
 export interface AuthResult {
   error: string | null;
   needsEmailConfirmation?: boolean;
+  emailNotConfirmed?: boolean;
+}
+
+function extractErrorInfo(error: unknown): { message: string; code?: string } {
+  if (error instanceof Error) return { message: error.message };
+  if (typeof error === 'object' && error !== null) {
+    const record = error as { message?: unknown; code?: unknown; error_description?: unknown };
+    const message =
+      typeof record.message === 'string'
+        ? record.message
+        : typeof record.error_description === 'string'
+          ? record.error_description
+          : '';
+    const code = typeof record.code === 'string' ? record.code : undefined;
+    return { message, code };
+  }
+  return { message: typeof error === 'string' ? error : '' };
 }
 
 function mapAuthError(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
+  const { message, code } = extractErrorInfo(error);
+  if (code === 'PGRST205' || message.includes("Could not find the table 'public.profiles'")) {
+    return 'Database setup incomplete: the "profiles" table is missing in Supabase. Run the SQL migrations first.';
+  }
   if (message.includes('Invalid login credentials')) return 'Incorrect email or password.';
   if (message.includes('User already registered')) return 'An account with this email already exists.';
-  // Completely bypass email confirmation errors
-  if (message.includes('Email not confirmed')) return 'Authentication successful. Please try again.';
+  if (message.includes('Email not confirmed')) return 'Please confirm your email before logging in.';
   if (message.toLowerCase().includes('password should be at least')) {
     return 'Password must be at least 8 characters.';
   }
   if (message.toLowerCase().includes('network')) return 'Network error — check your connection and try again.';
-  if (message.toLowerCase().includes('rate limit') || message.toLowerCase().includes('too many requests')) {
-    return 'Too many attempts. Please wait a few minutes and try again.';
+  if (message.toLowerCase().includes('rate limit') || message.toLowerCase().includes('too many requests') || message.includes('security purposes')) {
+    return 'Too many attempts. Please wait a minute and try again.';
   }
   return message || 'Something went wrong. Please try again.';
 }
@@ -36,7 +55,6 @@ export const authService = {
       email,
       password,
       options: {
-        emailConfirm: false,
         data: {
           display_name: extras?.displayName ?? '',
           learning_language: extras?.learningLanguage ?? '',
@@ -45,7 +63,7 @@ export const authService = {
     });
     if (error) return { error: mapAuthError(error) };
 
-    if (data.user) {
+    if (data.user && data.session) {
       await this.ensureProfile(data.user.id, email);
     }
 
@@ -58,45 +76,22 @@ export const authService = {
 
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      // Handle email confirmation error by attempting to bypass it
-      if (message.includes('Email not confirmed')) {
-        // Try to delete and recreate the user without email confirmation
-        try {
-          // Attempt to sign up again with email confirmation disabled
-          const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              emailConfirm: false,
-            },
-          });
-          
-          if (!signUpError && signUpData.user) {
-            await this.ensureProfile(signUpData.user.id, email);
-            // Try sign in again
-            const { data: retryData, error: retryError } = await supabase.auth.signInWithPassword({
-              email,
-              password,
-            });
-            if (retryError) return { error: mapAuthError(retryError) };
-            if (retryData.user) {
-              await this.ensureProfile(retryData.user.id, email);
-            }
-            return { error: null };
-          }
-        } catch (e) {
-          console.warn('[authService.signIn] Email confirmation workaround failed:', e);
-        }
-        
-        // Final fallback - return success message and let user retry
-        return { error: null };
-      }
-      return { error: mapAuthError(error) };
+      const { message } = extractErrorInfo(error);
+      return {
+        error: mapAuthError(error),
+        emailNotConfirmed: message.includes('Email not confirmed'),
+      };
     }
-    if (data.user) {
+    if (data.user && data.session) {
       await this.ensureProfile(data.user.id, email);
     }
+    return { error: null };
+  },
+
+  async resendConfirmation(email: string): Promise<AuthResult> {
+    if (!isValidEmail(email)) return { error: 'Enter a valid email address.' };
+    const { error } = await supabase.auth.resend({ type: 'signup', email });
+    if (error) return { error: mapAuthError(error) };
     return { error: null };
   },
 
@@ -116,12 +111,12 @@ export const authService = {
   },
 
   async getProfile(userId: string): Promise<Profile | null> {
-    const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).single();
+    const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
     if (error) {
       console.warn('[authService.getProfile]', error.message);
       return null;
     }
-    return data as Profile;
+    return (data as Profile) ?? null;
   },
 
   async ensureProfile(userId: string, email: string): Promise<Profile | null> {
@@ -129,16 +124,28 @@ export const authService = {
       .from('profiles')
       .upsert({ id: userId, email }, { onConflict: 'id', ignoreDuplicates: true })
       .select('*')
-      .single();
-    if (error) {
+      .maybeSingle();
+    if (error || !data) {
       return this.getProfile(userId);
     }
     return data as Profile;
   },
 
-  async updateProfile(userId: string, updates: Partial<Profile>): Promise<AuthResult> {
-    const { error } = await supabase.from('profiles').update(updates).eq('id', userId);
+  async updateProfile(userId: string, updates: Partial<Profile>, fallbackEmail?: string): Promise<AuthResult> {
+    const { data, error } = await supabase
+      .from('profiles')
+      .update(updates)
+      .eq('id', userId)
+      .select('id')
+      .maybeSingle();
     if (error) return { error: mapAuthError(error) };
+
+    if (!data) {
+      const { error: upsertError } = await supabase
+        .from('profiles')
+        .upsert({ id: userId, email: fallbackEmail ?? '', ...updates }, { onConflict: 'id' });
+      if (upsertError) return { error: mapAuthError(upsertError) };
+    }
     return { error: null };
   },
 };

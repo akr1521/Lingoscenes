@@ -19,7 +19,7 @@ export default function LanguageSelectScreen() {
 
   const handleSelect = (code: string) => {
     setOnboardingField('learningLanguage', code);
-    router.push('/(onboarding)/level');
+    router.push('/(onboarding)/foundations');
   };
 
   const handleLogout = async () => {
